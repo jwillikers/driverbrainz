@@ -7,7 +7,7 @@ upgrade = true
 [tool.pyright]
 exclude = ["**/.*", "**/__pycache__", "typings", "venv"]
 pythonPlatform = "Linux"
-pythonVersion = "3.13"
+pythonVersion = "3.14"
 stubPath = "stubs"
 typeCheckingMode = "strict"
 
