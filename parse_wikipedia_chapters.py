@@ -3,12 +3,13 @@ import argparse
 import json
 import logging
 import math
-import pykakasi
 import re
-import requests
-import wikitextparser as wtp
 from collections.abc import Iterable, Iterator
 from typing import Any
+
+import pykakasi
+import requests
+import wikitextparser as wtp
 
 logger = logging.getLogger(__name__)
 
@@ -493,7 +494,7 @@ def add_chapter_prefix_to_chapter_name(
     english_chapter_prefix: str | None,
 ) -> Chapter:
     prefixed_chapter = chapter.copy()
-    for language in prefix.keys():
+    for language, language_prefix in prefix.items():
         if language in chapter:
             if use_brackets_japanese and language in [
                 "kanji",
@@ -506,20 +507,20 @@ def add_chapter_prefix_to_chapter_name(
                     # Remove the space at the end when using brackets with Japanese characters.
                     c = (
                         "【"
-                        + replace_last(prefix[language], " ", "】")
+                        + replace_last(language_prefix, " ", "】")
                         + chapter[language]
                     )
-                    c_sort = prefix[language] + chapter[language]
+                    c_sort = language_prefix + chapter[language]
                     prefixed_chapter[language] = c
                     prefixed_chapter[language + "_sort"] = c_sort
                 else:
                     # Use square brackets for the hepburn which uses latin characters
                     c = (
                         "["
-                        + replace_last(prefix[language], " ", "] ")
+                        + replace_last(language_prefix, " ", "] ")
                         + chapter[language]
                     )
-                    c_sort = prefix[language] + chapter[language]
+                    c_sort = language_prefix + chapter[language]
                     prefixed_chapter[language] = c
                     prefixed_chapter[language + "_sort"] = c_sort
             else:
@@ -532,7 +533,7 @@ def add_chapter_prefix_to_chapter_name(
                         english_chapter_prefix + chapter[language]
                     )
                 else:
-                    prefixed_chapter[language] = prefix[language] + chapter[language]
+                    prefixed_chapter[language] = language_prefix + chapter[language]
         else:
             if (
                 language.endswith("_sort")
@@ -540,7 +541,7 @@ def add_chapter_prefix_to_chapter_name(
                 and language.replace("_sort", "") in chapter
             ):
                 prefixed_chapter[language] = (
-                    prefix[language] + chapter[language.replace("_sort", "")]
+                    language_prefix + chapter[language.replace("_sort", "")]
                 )
     return prefixed_chapter
 
