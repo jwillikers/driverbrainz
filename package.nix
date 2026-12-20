@@ -35,12 +35,13 @@ python3Packages.buildPythonApplication {
   '';
 
   makeWrapperArgs = [
-    "--prefix PATH : ${
-      lib.makeBinPath [
-        firefox
-        geckodriver
-      ]
-    }"
+    "--prefix"
+    "PATH"
+    ":"
+    (lib.makeBinPath [
+      firefox
+      geckodriver
+    ])
   ];
 
   nativeCheckInputs = [ python3Packages.pytestCheckHook ];

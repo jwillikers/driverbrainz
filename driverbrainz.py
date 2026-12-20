@@ -1,24 +1,24 @@
 #!/usr/bin/env python
-from selenium import webdriver
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.wait import WebDriverWait
-from selenium.webdriver.support.relative_locator import locate_with
-from selenium.webdriver.firefox.options import Options as FirefoxOptions
-from selenium.webdriver.remote.webdriver import WebDriver
-
 import argparse
-from collections import OrderedDict
-from collections.abc import Iterator
 import copy
 import json
-import math
-import platformdirs
 import logging
+import math
 import os
 import shutil
 import sys
+from collections import OrderedDict
+from collections.abc import Iterator
 from typing import Any, cast
+
+import platformdirs
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.firefox.options import Options as FirefoxOptions
+from selenium.webdriver.remote.webdriver import WebDriver
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.relative_locator import locate_with
+from selenium.webdriver.support.wait import WebDriverWait
 
 logger = logging.getLogger(__name__)
 
@@ -149,14 +149,14 @@ def write_roman(num: int) -> str:
     roman[1] = "I"
 
     def roman_num(num: int) -> Iterator[str]:
-        for r in roman.keys():
+        for r in roman:
             x, _ = divmod(num, r)
             yield roman[r] * x
             num -= r * x
             if num <= 0:
                 break
 
-    return "".join([a for a in roman_num(num)])
+    return "".join(roman_num(num))
 
 
 # https://en.wikipedia.org/wiki/Japanese_numerals
@@ -398,8 +398,8 @@ def find_edition_id(editions: dict[str, str], index: str) -> str | None:
     return next(
         (
             edition_id
-            for start_index, edition_id in reversed(
-                sorted(editions.items(), key=lambda pair: float(pair[0]))
+            for start_index, edition_id in sorted(
+                editions.items(), key=lambda pair: float(pair[0]), reverse=True
             )
             if float(index) >= float(start_index)
         ),
@@ -458,7 +458,7 @@ def bookbrainz_set_title(
         value="(//div[@class='form-group']/input[@class='form-control'])[1]",
     )
     subtitle = ""
-    if "subtitle" in title and title["subtitle"]:
+    if title.get("subtitle"):
         subtitle = title["subtitle"]
     name = (
         title["text"]
@@ -489,7 +489,7 @@ def bookbrainz_set_title(
         sort_guess_button.click()
     else:
         sort_subtitle = ""
-        if "sort_subtitle" in title and title["sort_subtitle"]:
+        if title.get("sort_subtitle"):
             sort_subtitle = title["sort_subtitle"]
         else:
             sort_subtitle = subtitle
